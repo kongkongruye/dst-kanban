@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>饥荒 · 生存速查看板</title>
+<style>
+:root{
+  --bg:#181613; --panel:#232019; --panel2:#2c2721; --line:#3a352d;
+  --text:#ece7df; --muted:#9c958a; --dim:#736d64;
+  --h:#e0a03a; --hp:#dd5b52; --sn:#5c9bd6;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--text); padding:0 24px 60px;
+  font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB","Segoe UI",sans-serif;
+  -webkit-font-smoothing:antialiased; line-height:1.5;
+}
+.wrap{max-width:1320px;margin:0 auto}
+header{
+  position:sticky; top:0; z-index:10; padding:16px 0 14px; margin-bottom:20px;
+  background:rgba(24,22,19,.94); backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);
+}
+h1{font-size:20px;font-weight:600;letter-spacing:.5px}
+h1 span{color:var(--h)}
+.sub{font-size:12.5px;color:var(--dim);margin-top:4px}
+.tabs{display:flex;gap:8px;margin-top:14px}
+.tabs button{
+  padding:7px 18px; border-radius:10px; font-size:13.5px;
+}
+.tabs button.on{background:var(--h);border-color:var(--h);color:#1a1712;font-weight:600}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+input{
+  background:var(--panel2); border:1px solid var(--line); border-radius:9px;
+  padding:8px 13px; color:var(--text); font-size:13px; width:230px; outline:none;
+  font-family:inherit;
+}
+input:focus{border-color:#5a5142}
+input::placeholder{color:var(--dim)}
+.filters,.sorts{display:flex;flex-wrap:wrap;gap:6px}
+.sorts{margin-left:auto}
+button{
+  padding:6px 13px; border-radius:999px; border:1px solid var(--line);
+  background:var(--panel); color:var(--muted); cursor:pointer; font-size:12.5px;
+  font-family:inherit; transition:.13s; white-space:nowrap;
+}
+button:hover{border-color:#5a5142;color:var(--text)}
+button.on{background:var(--h);border-color:var(--h);color:#1a1712;font-weight:600}
+.sorts button.on{background:var(--sn);border-color:var(--sn);color:#0f1720}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(248px,1fr));gap:14px}
+.card{
+  background:var(--panel); border:1px solid var(--line); border-radius:14px;
+  padding:14px 15px; display:flex; flex-direction:column; gap:10px;
+  transition:.15s;
+}
+.card:hover{border-color:#544b3d;transform:translateY(-2px)}
+.head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h3{font-size:15px;font-weight:600}
+.tags{display:flex;gap:5px;flex-shrink:0}
+.tag{font-size:10.5px;padding:2px 7px;border-radius:6px;white-space:nowrap}
+.tag.hunger{background:rgba(224,160,58,.15);color:var(--h)}
+.tag.health{background:rgba(221,91,82,.15);color:var(--hp)}
+.tag.sanity{background:rgba(92,155,214,.15);color:var(--sn)}
+.tag.utility{background:rgba(150,150,150,.15);color:#b8b2a8}
+.tag.warly{background:rgba(150,120,200,.16);color:#a99ad6}
+.tag.eq{background:rgba(92,155,214,.15);color:var(--sn)}
+.tag.sleep{background:rgba(150,120,200,.16);color:#a99ad6}
+.tag.env{background:rgba(90,180,140,.15);color:#6fc79b}
+.tag.inst{background:rgba(224,160,58,.15);color:var(--h)}
+.stats{display:flex;flex-direction:column;gap:6px}
+.st{display:flex;align-items:center;gap:8px;font-size:12px}
+.st b{width:34px;color:var(--muted);font-weight:400;flex-shrink:0}
+.st .num{width:60px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums;flex-shrink:0}
+.st .num.neg{color:var(--hp)}
+.track{flex:1;height:6px;background:#141210;border-radius:3px;overflow:hidden}
+.track i{display:block;height:100%;border-radius:3px}
+.r-h{background:var(--h)} .r-hp{background:var(--hp)} .r-sn{background:var(--sn)}
+.recipe{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:9px;margin-top:auto}
+.note{font-size:11.5px;color:var(--dim);margin-top:3px}
+.empty{text-align:center;color:var(--dim);padding:60px 0;font-size:14px}
+.tips{
+  margin-top:34px;background:var(--panel);border:1px solid var(--line);
+  border-radius:14px;padding:18px 20px;
+}
+.tips h2{font-size:15px;font-weight:600;margin-bottom:12px;color:var(--h)}
+.tips ul{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px 26px}
+.tips li{font-size:13px;color:var(--muted);padding-left:16px;position:relative;line-height:1.6}
+.tips li::before{content:"";position:absolute;left:0;top:8px;width:6px;height:6px;border-radius:50%;background:var(--hp)}
+.tips li b{color:var(--text);font-weight:600}
+.foot{margin-top:22px;font-size:11.5px;color:var(--dim);text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>饥荒 · <span>生存速查看板</span></h1>
+  <p class="sub" id="sub"></p>
+  <div class="tabs">
+    <button data-mode="food" class="on">烹饪锅菜谱</button>
+    <button data-mode="sanity">回精神手段</button>
+  </div>
+  <div class="controls">
+    <input id="q" placeholder="搜名称或材料…">
+    <div class="filters" id="filters"></div>
+    <div class="sorts" id="sorts"></div>
+  </div>
+</header>
+
+<main class="grid" id="grid"></main>
+
+<section class="tips" id="tipsFood">
+  <h2>开工前必看的坑</h2>
+  <ul>
+    <li><b>怪物肉最多放 1 块。</b>放 2 块几乎必出怪物千层饼，吃了 -20 血 -20 心，纯亏。</li>
+    <li><b>树枝是配方杀手。</b>除明确需要的菜（肉串、炸鱼条、太妃糖、香蕉冰）外，随手加树枝会把其他配方冲成湿糨糊。</li>
+    <li><b>冰是最好的填充物。</b>冬天挖冰川无限量，无属性冲突，永远不会误触发别的配方。秋天用浆果顶替。</li>
+    <li><b>怪物肉洗白法：</b>烤熟 → 喂鸟笼里的鸟 → 100% 换鸡蛋。毒材直接变成波兰饺子的原料。</li>
+    <li><b>高值蔬菜别下锅。</b>玉米、南瓜、茄子烤着直接吃，往往比塞进锅里的边际收益更高。</li>
+    <li><b>女武神只吃肉蛋。</b>火龙果派、果酱、太妃糖这类她全不吃，别指望农场流。</li>
+  </ul>
+</section>
+
+<section class="tips" id="tipsSanity" style="display:none">
+  <h2>精神账要会算</h2>
+  <ul>
+    <li><b>基础流失 -5/分。</b>黄昏、夜晚、洞穴里持续掉，这是所有回精神方案要对冲的底数。</li>
+    <li><b>3.33/分是分水岭。</b>高礼帽这类只能抵掉大半，海象帽的 6.67/分才能反超。</li>
+    <li><b>怪物是掉精神大户。</b>蜘蛛 -25/分、兔人 -40/分，待在旁边比黑夜里还亏。</li>
+    <li><b>生绿蘑菇一口 -50 精神。</b>蘑菇必须烤熟，烤绿 +15、烤蓝 +10，生吃是自杀行为。</li>
+    <li><b>首次制作任何东西 +15。</b>开局先把配方全解锁一遍，等于白拿一管精神。</li>
+    <li><b>采花 +5/朵，遍地都有。</b>前期跑图顺手撸花，是性价比最高的应急手段。</li>
+  </ul>
+</section>
+
+<p class="foot">数据整理自 Don't Starve Wiki · 版本更新可能微调，写模组时请以游戏内实际数值为准</p>
+</div>
+
+<script>
+const CAT = {hunger:'回饥饿', health:'回血', sanity:'回精神', utility:'功能型', warly:'便携锅'};
+
+const FOOD = [
+  {n:'肉丸',     r:'1 肉度 + 3 填充（忌树枝）',        h:62.5, hp:3,  s:5,  t:['hunger'],           note:'全游戏最省料的口粮'},
+  {n:'肉汤',     r:'肉度 ≥3 + 1 填充（忌树枝）',        h:150,  hp:12, s:5,  t:['hunger'],           note:'饱食度天花板'},
+  {n:'蜜汁火腿', r:'蜂蜜 1 + 肉度 2（忌树枝）',          h:75,   hp:30, s:5,  t:['hunger','health'],  note:'饱食回血一把抓'},
+  {n:'培根煎蛋', r:'蛋度 ≥2 + 肉度 ≥1.5',               h:75,   hp:20, s:5,  t:['hunger'],           note:'鸟笼出品，稳定'},
+  {n:'火鸡大餐', r:'鸡腿 2 + 肉度 1 + 果/蔬 1',         h:75,   hp:20, s:5,  t:['hunger'],           note:'打火鸡的回报'},
+  {n:'蛙腿三明治',r:'蛙腿 1 + 蔬菜度 1 + 2 填充',        h:37.5, hp:20, s:5,  t:['hunger'],           note:'前期最容易凑'},
+  {n:'肉串',     r:'肉度 ≥1 + 树枝 1 + 填充',           h:37.5, hp:3,  s:5,  t:['hunger'],           note:'带树枝可压怪物千层饼'},
+  {n:'蔬菜杂烩', r:'蔬菜度 ≥3（禁肉）',                 h:25,   hp:3,  s:5,  t:['hunger'],           note:'纯素方案'},
+
+  {n:'火龙果派', r:'火龙果 1 + 3 填充（禁肉）',          h:75,   hp:40, s:5,  t:['health','hunger'],  note:'农场流可量产'},
+  {n:'波兰饺子', r:'肉 1 + 蛋 1 + 蔬菜 1 + 填充',        h:37.5, hp:40, s:5,  t:['health'],           note:'回血之王，材料灵活'},
+  {n:'炸鱼条',   r:'鱼度 1 + 树枝 1 + 2 填充',           h:37.5, hp:40, s:5,  t:['health'],           note:'必须有树枝'},
+  {n:'华夫饼',   r:'黄油 1 + 浆果 1 + 蛋 1 + 填充',       h:37.5, hp:60, s:5,  t:['health'],           note:'单次回血最高'},
+  {n:'龙虾汤',   r:'龙虾 1 + 冰 1 + 2 填充',             h:25,   hp:60, s:10, t:['health'],           note:'海洋/月岛专属'},
+  {n:'蝴蝶松饼', r:'蝴蝶翅膀 1 + 蔬菜度 1 + 填充（禁肉）', h:37.5, hp:20, s:5,  t:['health'],           note:'开局第一天就能做'},
+  {n:'花瓣沙拉', r:'仙人掌花 1 + 蔬菜度 2',              h:12.5, hp:40, s:5,  t:['health'],           note:'仙人掌沙漠专属'},
+
+  {n:'冰淇淋',   r:'乳制品 1 + 甜味剂 1 + 冰 1',          h:25,   hp:0,  s:50, t:['sanity','utility'],note:'最强回心，还降温'},
+  {n:'南瓜饼干', r:'南瓜 1 + 蜂蜜 2 + 填充',             h:37.5, hp:8,  s:15, t:['sanity'],           note:'无任何副作用'},
+  {n:'香蕉冰',   r:'香蕉 1 + 冰 1 + 树枝 1',             h:12.5, hp:0,  s:33, t:['sanity','utility'],note:'性价比极高'},
+  {n:'香蕉奶昔', r:'香蕉 2 + 2 填充',                   h:25,   hp:8,  s:33, t:['sanity'],           note:'猴岛香蕉流的标配'},
+  {n:'太妃糖',   r:'蜂蜜 3 + 填充',                     h:25,   hp:-3, s:15, t:['sanity'],           note:'掉 3 血，血少时慎用'},
+
+  {n:'果冻豆',   r:'蜂王浆 1 + 3 填充',                  h:0,    hp:0,  s:5,  t:['utility'],          note:'2 分钟内持续回血回心'},
+  {n:'西瓜冰',   r:'西瓜 1 + 冰 1 + 2 填充',             h:12.5, hp:3,  s:20, t:['utility'],          note:'强力降温，夏天保命'},
+  {n:'辣椒炖肉', r:'辣椒 1 + 肉度 1 + 蔬菜 1',            h:37.5, hp:20, s:-5, t:['utility'],          note:'升温，代价是掉心'},
+  {n:'曼德拉草汤',r:'曼德拉草 1 + 3 填充',                h:150,  hp:100,s:5,  t:['utility'],          note:'回满却会让你睡着'},
+
+  {n:'骨头汤',   r:'骨片 2 + 洋葱 1 + 填充',             h:150,  hp:32, s:5,  t:['warly'],            note:'便携锅专属'},
+  {n:'阿斯帕拉汤',r:'芦笋 2 + 冰 2',                    h:25,   hp:3,  s:10, t:['warly'],            note:'便携锅专属，降温'},
+  {n:'发光浆果慕斯',r:'发光浆果 2 + 蜂蜜 1 + 填充',        h:62.5, hp:0,  s:0,  t:['warly'],            note:'吃下去自带照明'}
+];
+
+const KIND = {eq:'装备', sleep:'睡觉', env:'环境', inst:'瞬时'};
+
+const SANITY = [
+  {n:'启蒙之冠',   kind:'eq',   v:10,    u:'min',  get:'月岛天体线产出', note:'上限 10/分，全场最强，但要吃到很后期'},
+  {n:'海象帽',     kind:'eq',   v:6.67,  u:'min',  get:'击杀海象爸爸（冬季），1/3 掉落，可用针线包修复', note:'公认神器，白天黑夜洞穴通吃'},
+  {n:'鲨齿冠',     kind:'eq',   v:6.67,  u:'min',  get:'海上鲨鱼/海钓线获取', note:'站在船上才生效，海图专用'},
+  {n:'格罗姆',     kind:'env',  v:6.25,  u:'min',  get:'月圆夜出现的六眼飞鱼，站它旁边', note:'顺带掉黏液，做肥料'},
+  {n:'蜂熊背心',   kind:'eq',   v:4.44,  u:'min',  get:'击杀獾熊（Bearger）掉落', note:'兼保暖、减缓饥饿'},
+  {n:'高礼帽',     kind:'eq',   v:3.33,  u:'min',  get:'6 蛛丝（需炼金引擎）', note:'最容易量产的回精神装备'},
+  {n:'猫帽',       kind:'eq',   v:3.33,  u:'min',  get:'猫尾 + 蛛丝', note:'顺带保暖'},
+  {n:'花衬衫',     kind:'eq',   v:3.33,  u:'min',  get:'花瓣 + 蛛丝（衣物栏）', note:'夏天也能穿'},
+  {n:'蜂王冠',     kind:'eq',   v:null,  u:'spec', get:'击杀蜂后掉落', note:'把周围「掉精神光环」反转为一半数值的回精神'},
+  {n:'骨盔',       kind:'eq',   v:null,  u:'spec', get:'暗影系 Boss 掉落', note:'暗影生物不再主动攻击，低精神时的保险'},
+  {n:'花环',       kind:'eq',   v:1.33,  u:'min',  get:'12 花瓣', note:'开局过渡，戴久会枯萎'},
+  {n:'冬帽',       kind:'eq',   v:1.33,  u:'min',  get:'牛毛 + 蛛丝', note:'回精神很少，主要还是保暖'},
+
+  {n:'帐篷',       kind:'sleep', v:50,  u:'once', get:'6 蛛丝 + 4 树枝 + 3 绳子', note:'睡醒回 50 精神，代价是 75 饥饿'},
+  {n:'凉棚',       kind:'sleep', v:50,  u:'once', get:'沙漠线建造', note:'帐篷的沙漠版本'},
+  {n:'草席卷',     kind:'sleep', v:33,  u:'once', get:'干草 + 绳子，材料极简', note:'应急用，回复量中等'},
+  {n:'毛皮铺盖',   kind:'sleep', v:33,  u:'once', get:'兔毛 + 干草等', note:'冬天睡更划算'},
+
+  {n:'友好猪人',   kind:'env',   v:25,  u:'min',  get:'喂肉结盟，站在身边', note:'猪人村就是天然回精神站，上限约 25/分'},
+  {n:'兔人',       kind:'env',   v:25,  u:'min',  get:'洞穴兔人，喂胡萝卜维持友好', note:'洞穴里最好用的续航'},
+  {n:'采花',       kind:'env',   v:5,   u:'once', get:'地图上遍地都是', note:'一朵 +5，前期最高性价比'},
+
+  {n:'原型新物品', kind:'inst',  v:15,  u:'once', get:'首次制作任何物品/建筑', note:'开局把配方全解锁一遍，白拿精神'},
+  {n:'大肉干',     kind:'inst',  v:25,  u:'once', get:'大肉挂晒肉架晾干', note:'回精神还回血，可长期囤'},
+  {n:'烤绿蘑菇',   kind:'inst',  v:15,  u:'once', get:'蘑菇烤熟', note:'代价 -1 血；生吃是 -50 精神'},
+  {n:'烤仙人掌',   kind:'inst',  v:15,  u:'once', get:'仙人掌肉烤熟', note:'沙漠图白嫖'},
+  {n:'烤蓝蘑菇',   kind:'inst',  v:10,  u:'once', get:'蘑菇烤熟', note:'代价 -3 血'},
+  {n:'杀影怪',     kind:'inst',  v:20,  u:'once', get:'精神低于 30% 时出现，击杀一只', note:'以战养战，顺带捡噩梦燃料'}
+];
+
+const MAP = {
+  food:{ data:FOOD, unit:'', filters:[['all','全部'],['hunger','回饥饿'],['health','回血'],['sanity','回精神'],['utility','功能型'],['warly','便携锅']], sorts:[['default','默认'],['h','饱食↓'],['hp','生命↓'],['s','精神↓']],
+    sub:'数值顺序 饱食 / 生命 / 精神 · 条越长越强 · 配方为联机版（DST）' },
+  sanity:{ data:SANITY, unit:'', filters:[['all','全部'],['eq','装备'],['sleep','睡觉'],['env','环境'],['inst','瞬时']], sorts:[['default','默认'],['v','回精神↓']],
+    sub:'精神 / 分钟为主，一次性回复单列 · 黄昏夜晚洞穴基础流失 -5/分' }
+};
+
+let mode = 'food', filter = 'all', sortKey = 'default', q = '';
+
+const $ = id => document.getElementById(id);
+
+function buildControls(){
+  const cfg = MAP[mode];
+  $('filters').innerHTML = cfg.filters.map(
+    ([k,label]) => `<button data-f="${k}" class="${k===filter?'on':''}">${label}</button>`
+  ).join('');
+  $('sorts').innerHTML = cfg.sorts.map(
+    ([k,label]) => `<button data-s="${k}" class="${k===sortKey?'on':''}">${label}</button>`
+  ).join('');
+  $('sub').textContent = cfg.sub;
+  $('q').placeholder = mode === 'food' ? '搜菜名或材料…' : '搜装备、获取方式…';
+}
+
+function bar(val, max, cls, show){
+  if(!show) return '';
+  const pct = Math.max(0, Math.min(100, val / max * 100));
+  return `<div class="track"><i class="${cls}" style="width:${pct}%"></i></div>`;
+}
+
+function foodCard(d){
+  const row = (label, val, max, cls) =>
+    `<div class="st"><b>${label}</b><span class="num${val<0?' neg':''}">${val}</span>${bar(val,max,cls,true)}</div>`;
+  return `<article class="card">
+    <div class="head">
+      <h3>${d.n}</h3>
+      <div class="tags">${d.t.map(t=>`<span class="tag ${t}">${CAT[t]}</span>`).join('')}</div>
+    </div>
+    <div class="stats">
+      ${row('饱食', d.h, 150, 'r-h')}
+      ${row('生命', d.hp, 60, 'r-hp')}
+      ${row('精神', d.s, 50, 'r-sn')}
+    </div>
+    <div class="recipe">${d.r}${d.note?`<div class="note">${d.note}</div>`:''}</div>
+  </article>`;
+}
+
+function sanityCard(d){
+  const isRate = d.u === 'min';
+  const txt = isRate ? `+${d.v}` : (d.v === null ? '特殊' : `+${d.v}`);
+  const show = d.v !== null;
+  const max = isRate ? 10 : 50;
+  return `<article class="card">
+    <div class="head">
+      <h3>${d.n}</h3>
+      <div class="tags"><span class="tag ${d.kind}">${KIND[d.kind]}</span></div>
+    </div>
+    <div class="stats">
+      <div class="st">
+        <b>${isRate?'精神/分':(d.u==='once'?'精神':'效果')}</b>
+        <span class="num">${txt}</span>
+        ${bar(d.v||0, max, 'r-sn', show)}
+      </div>
+    </div>
+    <div class="recipe">${d.get}${d.note?`<div class="note">${d.note}</div>`:''}</div>
+  </article>`;
+}
+
+function render(){
+  const cfg = MAP[mode];
+  let list = cfg.data.filter(d => {
+    if(filter !== 'all'){
+      const keys = mode === 'food' ? d.t : [d.kind];
+      if(!keys.includes(filter)) return false;
+    }
+    if(q){
+      const hay = (d.n + (d.r||'') + (d.get||'') + (d.note||'')).toLowerCase();
+      if(!hay.includes(q.toLowerCase())) return false;
+    }
+    return true;
+  });
+
+  if(mode === 'food'){
+    if(sortKey === 'default'){
+      const order = ['hunger','health','sanity','utility','warly'];
+      list.sort((a,b) => order.indexOf(a.t[0]) - order.indexOf(b.t[0]) || b.h - a.h);
+    } else {
+      list.sort((a,b) => b[sortKey] - a[sortKey]);
+    }
+  } else {
+    const order = ['eq','sleep','env','inst'];
+    if(sortKey === 'v') list.sort((a,b) => (b.v||0) - (a.v||0));
+    else list.sort((a,b) => order.indexOf(a.kind) - order.indexOf(b.kind) || (b.v||0) - (a.v||0));
+  }
+
+  const grid = $('grid');
+  if(!list.length){
+    grid.innerHTML = `<div class="empty">没有匹配的${mode==='food'?'菜谱':'条目'}，换个关键词试试</div>`;
+    return;
+  }
+  grid.innerHTML = list.map(d => mode === 'food' ? foodCard(d) : sanityCard(d)).join('');
+}
+
+$('q').addEventListener('input', e => { q = e.target.value.trim(); render(); });
+
+document.addEventListener('click', e => {
+  const m = e.target.closest('button[data-mode]');
+  if(m){
+    mode = m.dataset.mode; filter = 'all'; sortKey = 'default'; q = ''; $('q').value = '';
+    document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.mode === mode));
+    $('tipsFood').style.display = mode === 'food' ? '' : 'none';
+    $('tipsSanity').style.display = mode === 'sanity' ? '' : 'none';
+    buildControls(); render(); return;
+  }
+  const f = e.target.closest('button[data-f]');
+  if(f){ filter = f.dataset.f; buildControls(); render(); return; }
+  const s = e.target.closest('button[data-s]');
+  if(s){ sortKey = s.dataset.s; buildControls(); render(); return; }
+});
+
+buildControls();
+render();
+</script>
+</body>
+</html>
