@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WX-78 机器人完全攻略 · 饥荒联机版</title>
+<meta name="description" content="饥荒联机版 WX-78 机器人玩法速查：电荷系统、23 种电路速查、配装推荐、技能树加点与避坑清单。">
+<style>
+:root{
+  --bg:#181613; --panel:#232019; --panel2:#2c2721; --panel3:#332d25; --line:#3a352d;
+  --text:#ece7df; --muted:#9c958a; --dim:#736d64;
+  --h:#e0a03a; --hp:#dd5b52; --sn:#5c9bd6; --ok:#7fb069;
+  --alpha:#dd5b52; --beta:#5c9bd6; --gamma:#e0a03a;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:112px}
+body{
+  background:var(--bg); color:var(--text); padding:0 24px 80px;
+  font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB","Segoe UI",sans-serif;
+  -webkit-font-smoothing:antialiased; line-height:1.6;
+}
+.wrap{max-width:1320px;margin:0 auto}
+a{color:inherit;text-decoration:none}
+
+/* ---------- header ---------- */
+header{
+  position:sticky; top:0; z-index:20; padding:14px 0 12px; margin-bottom:22px;
+  background:rgba(24,22,19,.96); backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);
+}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+h1{font-size:20px;font-weight:600;letter-spacing:.5px}
+h1 span{color:var(--h)}
+.sub{font-size:12.5px;color:var(--dim);margin-top:3px}
+.back{
+  border:1px solid var(--line);background:var(--panel);color:var(--muted);
+  border-radius:9px;padding:6px 13px;font-size:12.5px;white-space:nowrap;transition:.13s;
+}
+.back:hover{border-color:var(--h);color:var(--h)}
+nav{display:flex;gap:6px;margin-top:12px;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav a{
+  padding:6px 14px;border-radius:9px;font-size:12.5px;color:var(--muted);
+  border:1px solid transparent;white-space:nowrap;transition:.13s;
+}
+nav a:hover{color:var(--text);border-color:var(--line)}
+nav a.on{background:var(--h);color:#1a1712;font-weight:600}
+
+/* ---------- generic ---------- */
+section{margin-bottom:34px;scroll-margin-top:112px}
+h2{font-size:17px;font-weight:600;margin-bottom:6px;display:flex;align-items:center;gap:9px}
+h2::before{content:"";width:3px;height:17px;background:var(--h);border-radius:2px}
+.lead{font-size:13px;color:var(--muted);margin-bottom:16px;max-width:900px}
+b,strong{color:var(--text);font-weight:600}
+.hl{color:var(--h)}
+.bad{color:var(--hp)}
+.good{color:var(--ok)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:17px 19px}
+.grid{display:grid;gap:13px}
+.g4{grid-template-columns:repeat(4,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:repeat(2,1fr)}
+
+/* ---------- stat cards ---------- */
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px 17px;position:relative;overflow:hidden}
+.stat::after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--hp)}
+.stat.s2::after{background:var(--sn)}
+.stat.s3::after{background:var(--h)}
+.stat.s4::after{background:var(--ok)}
+.stat .k{font-size:11.5px;color:var(--dim);letter-spacing:.5px}
+.stat .v{font-size:27px;font-weight:600;line-height:1.25;margin-top:3px;font-variant-numeric:tabular-nums}
+.stat .v em{font-size:13px;font-style:normal;color:var(--muted);font-weight:400}
+.stat .d{font-size:11.5px;color:var(--muted);margin-top:4px}
+
+/* ---------- lists ---------- */
+ul.clean{list-style:none}
+ul.clean li{font-size:13px;color:var(--muted);padding:7px 0 7px 20px;position:relative;border-bottom:1px dashed var(--line)}
+ul.clean li:last-child{border-bottom:0}
+ul.clean li::before{content:"▸";position:absolute;left:2px;color:var(--h)}
+ul.clean li b{color:var(--text)}
+
+/* ---------- charge simulator ---------- */
+.sim{display:grid;grid-template-columns:minmax(260px,1fr) minmax(320px,1.6fr);gap:18px}
+.simctl{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 19px}
+.simctl .big{font-size:40px;font-weight:600;color:var(--h);line-height:1.1;font-variant-numeric:tabular-nums}
+.simctl .big em{font-size:16px;font-style:normal;color:var(--muted)}
+input[type=range]{width:100%;margin:16px 0 6px;accent-color:var(--h);cursor:pointer}
+.scale{display:flex;justify-content:space-between;font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums}
+.note{font-size:12px;color:var(--muted);margin-top:14px;padding-top:13px;border-top:1px dashed var(--line)}
+.bars{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:11px}
+.bar{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:10px 12px}
+.bar .bh{display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-bottom:9px}
+.bar .bh .bn{font-weight:600;letter-spacing:.4px}
+.bar .bh .bn i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:7px}
+.bar .bh .bc{color:var(--dim);font-size:11px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{
+  font-size:11.5px;padding:5px 9px;border-radius:7px;border:1px solid var(--line);
+  background:var(--panel3);color:var(--dim);transition:.16s;white-space:nowrap;
+}
+.chip.on{color:var(--text);border-color:currentColor;background:rgba(224,160,58,.09)}
+.chip.on.a{color:#f0a49c;border-color:#7e4a45}
+.chip.on.b{color:#9cc6ee;border-color:#3d6489}
+.chip.on.c{color:#f0c476;border-color:#8a6a32}
+.chip .n{font-variant-numeric:tabular-nums;opacity:.7;margin-left:4px}
+.chip.off{opacity:.42;text-decoration:line-through}
+
+/* ---------- tables ---------- */
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--dim);font-weight:500;font-size:11.5px;letter-spacing:.3px}
+td{color:var(--muted)}
+td b{color:var(--text)}
+tr:last-child td{border-bottom:0}
+.tblwrap{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+
+/* ---------- controls ---------- */
+.controls{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-bottom:15px}
+input[type=text]{
+  background:var(--panel2);border:1px solid var(--line);border-radius:9px;
+  padding:8px 13px;color:var(--text);font-size:13px;width:250px;outline:none;font-family:inherit;
+}
+input[type=text]:focus{border-color:var(--h)}
+input[type=text]::placeholder{color:var(--dim)}
+.filters,.sorts{display:flex;flex-wrap:wrap;gap:6px}
+.sorts{margin-left:auto}
+button{
+  padding:6px 13px;border-radius:999px;border:1px solid var(--line);
+  background:var(--panel);color:var(--muted);cursor:pointer;font-size:12.5px;
+  font-family:inherit;transition:.13s;white-space:nowrap;
+}
+button:hover{border-color:#5a5142;color:var(--text)}
+button.on{background:var(--h);border-color:var(--h);color:#1a1712;font-weight:600}
+button.on.fa{background:var(--alpha);border-color:var(--alpha);color:#1a1010}
+button.on.fb{background:var(--beta);border-color:var(--beta);color:#0f1720}
+button.on.fc{background:var(--gamma);border-color:var(--gamma);color:#1a1712}
+button.on.fs{background:var(--sn);border-color:var(--sn);color:#0f1720}
+.count{font-size:12px;color:var(--dim);margin-left:auto}
+
+/* ---------- circuit cards ---------- */
+.cgrid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.cc{
+  background:var(--panel);border:1px solid var(--line);border-radius:14px;
+  padding:14px 15px 13px;display:flex;flex-direction:column;gap:9px;
+  border-left:3px solid var(--alpha);transition:.15s;
+}
+.cc.beta{border-left-color:var(--beta)}
+.cc.gamma{border-left-color:var(--gamma)}
+.cc:hover{border-top-color:#544b3d;border-right-color:#544b3d;border-bottom-color:#544b3d;transform:translateY(-2px)}
+.cc .ch{display:flex;justify-content:space-between;align-items:flex-start;gap:9px}
+.cc h3{font-size:14.5px;font-weight:600;line-height:1.35}
+.cc .en{font-size:10.5px;color:var(--dim);font-weight:400;display:block;letter-spacing:.2px}
+.slots{display:flex;gap:3px;align-items:center;flex-shrink:0;padding-top:2px}
+.slots i{width:9px;height:14px;border-radius:2px;background:var(--h);box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+.slots span{font-size:10.5px;color:var(--dim);margin-left:4px}
+.cc .eff{font-size:12.5px;color:var(--text);line-height:1.6}
+.meta{font-size:11.5px;color:var(--muted);display:flex;gap:7px;line-height:1.55}
+.meta .lb{color:var(--dim);flex-shrink:0;width:44px}
+.tip{
+  font-size:11.5px;color:var(--muted);background:var(--panel2);
+  border-radius:8px;padding:7px 10px;line-height:1.55;border-left:2px solid var(--line);
+}
+.tip.warn{border-left-color:var(--hp);color:#e3a9a3}
+.tip.star{border-left-color:var(--ok);color:#b9d4ac}
+.tag{font-size:10px;padding:2px 7px;border-radius:6px;white-space:nowrap;display:inline-block}
+.tag.a{background:rgba(221,91,82,.16);color:#eda49e}
+.tag.b{background:rgba(92,155,214,.16);color:#9cc6ee}
+.tag.c{background:rgba(224,160,58,.16);color:#eec380}
+
+/* ---------- loadout ---------- */
+.ltabs{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+.ltabs button.on{background:var(--sn);border-color:var(--sn);color:#0f1720}
+.loadout{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:19px 20px}
+.lohead{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:9px;margin-bottom:5px}
+.lohead h3{font-size:17px;font-weight:600}
+.lohead .badge{font-size:11.5px;color:var(--h);border:1px solid #6a5228;border-radius:999px;padding:3px 11px}
+.lodesc{font-size:12.5px;color:var(--muted);margin-bottom:16px}
+.lobars{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-bottom:15px}
+.lobar{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:11px 12px}
+.lobar .t{font-size:11.5px;font-weight:600;margin-bottom:9px;display:flex;justify-content:space-between}
+.lobar .t span{color:var(--dim);font-weight:400}
+.lobar .it{font-size:12px;color:var(--text);padding:4px 0;display:flex;justify-content:space-between;gap:6px}
+.lobar .it em{font-style:normal;color:var(--h);font-variant-numeric:tabular-nums;flex-shrink:0}
+.lobar .sum{border-top:1px dashed var(--line);margin-top:7px;padding-top:7px;font-size:11.5px;color:var(--muted)}
+.why{font-size:12.5px;color:var(--muted);background:var(--panel2);border-radius:9px;padding:11px 13px;line-height:1.7}
+.why b{color:var(--h)}
+
+/* ---------- skill ---------- */
+.skillgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:13px}
+.sk{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px 16px}
+.sk h3{font-size:14px;font-weight:600;margin-bottom:4px}
+.sk .pr{font-size:11px;color:var(--h);margin-bottom:9px}
+.sk ul{list-style:none}
+.sk li{font-size:12px;color:var(--muted);padding:5px 0 5px 15px;position:relative;border-bottom:1px dashed var(--line)}
+.sk li:last-child{border-bottom:0}
+.sk li::before{content:"·";position:absolute;left:2px;color:var(--h);font-weight:700}
+.sk li b{color:var(--text)}
+.rank{display:flex;flex-wrap:wrap;gap:7px;margin-top:15px}
+.rank span{font-size:11.5px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 10px;color:var(--muted)}
+.rank span b{color:var(--h)}
+.rank span i{font-style:normal;color:var(--dim);margin:0 6px}
+
+/* ---------- danger ---------- */
+.danger{background:linear-gradient(180deg,rgba(221,91,82,.07),rgba(221,91,82,.02));border-color:#6b3c37}
+.danger h2::before{background:var(--hp)}
+.dgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:0 26px}
+.ditem{display:flex;gap:11px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.ditem .no{font-size:12px;color:var(--hp);font-weight:600;font-variant-numeric:tabular-nums;flex-shrink:0;padding-top:1px}
+.ditem .tx{font-size:12.5px;color:var(--muted);line-height:1.65}
+.ditem .tx b{color:var(--text)}
+
+.foot{font-size:11.5px;color:var(--dim);margin-top:30px;padding-top:16px;border-top:1px solid var(--line);line-height:1.9}
+.foot a{color:var(--h);text-decoration:underline;text-underline-offset:2px}
+#totop{
+  position:fixed;right:22px;bottom:22px;width:38px;height:38px;border-radius:11px;
+  background:var(--panel2);border:1px solid var(--line);color:var(--muted);
+  font-size:16px;display:none;align-items:center;justify-content:center;z-index:30;
+}
+#totop:hover{color:var(--h);border-color:var(--h)}
+
+@media(max-width:900px){
+  .g4{grid-template-columns:repeat(2,1fr)}
+  .g3,.g2,.sim,.lobars,.dgrid{grid-template-columns:1fr}
+  .sorts{margin-left:0}
+}
+@media(max-width:600px){
+  body{padding:0 14px 60px}
+  .g4{grid-template-columns:repeat(2,1fr)}
+  input[type=text]{width:100%}
+  .count{width:100%;margin-left:0}
+  #totop{right:12px;bottom:12px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="top">
+    <div>
+      <h1>饥荒 · <span>WX-78 机器人完全攻略</span></h1>
+      <p class="sub">电荷 / 电路 / 配装 / 技能树 · 联机版现行版本速查</p>
+    </div>
+    <a class="back" href="index.html">← 返回生存速查看板</a>
+  </div>
+  <nav id="nav">
+    <a href="#overview" class="on">角色速览</a>
+    <a href="#charge">电荷机制</a>
+    <a href="#circuits">电路速查</a>
+    <a href="#loadout">配装推荐</a>
+    <a href="#skill">技能树</a>
+    <a href="#danger">避坑清单</a>
+    <a href="#source">数据来源</a>
+  </nav>
+</header>
+
+<!-- ============ 速览 ============ -->
+<section id="overview">
+  <h2>角色速览</h2>
+  <p class="lead">一句话定位：<b class="hl">前期偏脆、后期超模的养成型角色</b>。全部强度来自电路板，而电路板靠扫描生物解锁。没电路时三维只有 100，比大多数角色还难活；插满电路后血量、移速、永续光源、免寒免暑全都白嫖。</p>
+  <div class="grid g4" style="margin-bottom:13px">
+    <div class="stat"><div class="k">生命 / 饱食 / 理智</div><div class="v">100 <em>各</em></div><div class="d">三维上限靠电路堆，齿轮只回当前值</div></div>
+    <div class="stat s4"><div class="k">电量槽</div><div class="v">6 <em>格</em></div><div class="d">开局自带 3 格，技能树可升到 7</div></div>
+    <div class="stat s3"><div class="k">开局道具</div><div class="v">2 <em>件</em></div><div class="d">生物扫描分析仪 + 电路提取器</div></div>
+    <div class="stat s2"><div class="k">最爱食物</div><div class="v" style="font-size:20px;padding-top:5px">黄油松饼</div><div class="d">额外 +15 饱食</div></div>
+  </div>
+  <div class="grid g2">
+    <div class="panel">
+      <h3 style="font-size:14px;margin-bottom:9px" class="good">✓ 天生的优势</h3>
+      <ul class="clean">
+        <li><b>齿轮当饭吃。</b>每个齿轮回 <b>50 理智 / 75 饱食 / 60 生命</b>，无保质期，远古遗迹就是自助餐厅。</li>
+        <li><b>腐败食物无惩罚。</b>变质、腐烂照吃不误（怪物肉等固有惩罚仍在），囤粮压力极小。</li>
+        <li><b>雷击是资源不是灾害。</b>被劈中 <b>-33 理智、+100 生命、+1 格电</b>；WX-78 被雷选中的概率远高于其他角色。</li>
+        <li><b>发条怪仇恨范围减半。</b>战车原本 12 米，对 WX-78 只有 6 米，逛远古遗迹舒服得多。</li>
+        <li><b>电路可自由组合。</b>永续光源、免疫冻结/过热、无限堆叠背包格，都是别的角色要占装备位换的东西。</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h3 style="font-size:14px;margin-bottom:9px" class="bad">✗ 致命短板</h3>
+      <ul class="clean">
+        <li><b>怕水，第一杀手。</b>湿度超过 15 后，每 5 秒掉 1 格电并受 3–9 点伤害，越湿越疼，还会清空豆豆护盾。</li>
+        <li><b>没电就没电路。</b>掉电时后插的电路先失效，配装顺序错了等于白插。</li>
+        <li><b>拆电路要付代价。</b>每次拆卸损耗 25% 耐久（4 次报废）并扣掉等量电量，死亡时电路全弹出也算一次。</li>
+        <li><b>成长有门槛。</b>电路蓝图必须拿扫描仪扫对应生物，前 10 天基本是白板。</li>
+        <li><b>绝缘是双刃剑。</b>雨衣、眼球伞、电气化电路会让你不再被雷劈，同时断掉 +100 血和充能。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 电荷 ============ -->
+<section id="charge">
+  <h2>电荷机制 · 先搞懂这个再谈配装</h2>
+  <p class="lead">最常被误解的一点：<b class="hl">6 格电不是「总共能插 6 格电路」</b>。机身里有 Alpha（红）、Beta（蓝）、Gamma（黄）三条独立电路板，每条各有 6 个插槽；电量是一个共享的「高度」，三条板各自从最底下往上供电。满 6 格电时，<b>三条板的电路可以同时生效</b>，理论上最多 18 格电路一起亮。</p>
+
+  <div class="sim" style="margin-bottom:15px">
+    <div class="simctl">
+      <div class="k" style="font-size:11.5px;color:var(--dim);letter-spacing:.5px">当前电量</div>
+      <div class="big" id="bigCharge">6 <em>/ 6 格</em></div>
+      <input type="range" id="chargeRange" min="0" max="7" step="1" value="6" aria-label="模拟当前电量">
+      <div class="scale"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7*</span></div>
+      <div class="note" id="simNote">拖动滑块模拟掉电。每条板从底部往上算累计插槽，累计值 ≤ 电量的电路才亮。</div>
+      <div class="note" style="margin-top:9px;padding-top:9px;border:0">* 第 7 格需点出技能 <b>Off By One</b>；未点技能时上限为 6。</div>
+    </div>
+    <div class="bars" id="bars"></div>
+  </div>
+
+  <div class="panel" style="margin-bottom:15px">
+    <h3 style="font-size:13.5px;margin-bottom:7px">三条规则，记住就不会配错</h3>
+    <ul class="clean">
+      <li><b>先插的在底部，后插的堆上面。</b>电路提取器默认只能拔最上面（最后插）那个，除非点了 Right To Modify。</li>
+      <li><b>掉电时上面的先熄。</b>核心电路一定要先插；把 situational 的电路放最后，掉了也不心疼。</li>
+      <li><b>同类电路效果可叠加</b>（除特别注明外）。三块超级加速电路合计 +50% 移速，两块热能供电半径翻倍。</li>
+    </ul>
+  </div>
+
+  <div class="grid g2">
+    <div class="tblwrap">
+      <table>
+        <tr><th colspan="2" style="color:var(--ok)">充电方式</th></tr>
+        <tr><td style="width:38%"><b>自然回复</b></td><td>每 <b>90 秒 +1 格</b>（不饥饿、湿度 ≤15）。点出 Watts Up 后缩短到 <b>36 秒</b>。电量一有变动，计时重新开始。</td></tr>
+        <tr><td><b>被雷劈</b></td><td>+1 格电、+100 生命、-33 理智。绝缘状态下无效。</td></tr>
+        <tr><td><b>摸避雷针 / 发电机</b></td><td>刚被劈过的避雷针 +1 格；薇诺娜发电机每格耗 1/3 燃料（烧暗影燃料 1/6），宝石发电机约 6%。同时 +3 生命、-10 理智，<b>满电时白费</b>。</td></tr>
+        <tr><td><b>带电食物</b></td><td>带电牛奶、电羊奶冻等，+1 格电。</td></tr>
+      </table>
+    </div>
+    <div class="tblwrap">
+      <table>
+        <tr><th colspan="2" style="color:var(--hp)">掉电方式</th></tr>
+        <tr><td style="width:38%"><b class="bad">湿度 &gt;15</b></td><td>每 <b>5 秒 -1 格</b>，同时受 3–9 点伤害，还会清空豆豆电路护盾。不论雨水还是其他来源。</td></tr>
+        <tr><td><b>被冻结</b></td><td>一次直接 <b>-2 格</b>。</td></tr>
+        <tr><td><b>拆带电电路</b></td><td>扣掉该电路占用的格数（拆未通电的电路不扣），并损耗 25% 耐久。</td></tr>
+        <tr><td><b>饥饿 / 潮湿</b></td><td>不直接掉电，但会<b>停掉自然回复</b>。连锁反应最致命。</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 电路库 ============ -->
+<section id="circuits">
+  <h2>电路速查 · 23 种</h2>
+  <p class="lead">所有电路都用<b>生物扫描分析仪</b>扫对应生物解锁蓝图，再用生物数据 + 材料制作。下面按分类列全，<b>槽位</b>指占几条 pin。中文名采用社区常用译法，以英文名为准。</p>
+  <div class="controls">
+    <input type="text" id="q" placeholder="搜电路名 / 效果 / 扫描目标 / 材料…">
+    <div class="filters" id="filters">
+      <button data-f="all" class="on">全部</button>
+      <button data-f="alpha" class="fa">Alpha 红</button>
+      <button data-f="beta" class="fb">Beta 蓝</button>
+      <button data-f="gamma" class="fc">Gamma 黄</button>
+    </div>
+    <div class="sorts" id="sorts">
+      <button data-s="def" class="on">默认</button>
+      <button data-s="low">槽位少 → 多</button>
+      <button data-s="high">槽位多 → 少</button>
+    </div>
+    <span class="count" id="count"></span>
+  </div>
+  <div class="grid cgrid" id="circuitGrid"></div>
+</section>
+
+<!-- ============ 配装 ============ -->
+<section id="loadout">
+  <h2>配装推荐</h2>
+  <p class="lead">以下是按<b>默认 6 格电</b>设计的经验性配装，不是官方数据。每套里三条板分开列，只要每条板累计插槽 ≤ 当前电量，就能全部点亮。开局只有 3 格电，所以第一套专门按 3 格设计。</p>
+  <div class="ltabs" id="ltabs"></div>
+  <div class="loadout" id="loadoutBox"></div>
+</section>
+
+<!-- ============ 技能树 ============ -->
+<section id="skill">
+  <h2>技能树加点</h2>
+  <p class="lead">WX-78 的技能树分 <b>Circuitry / Chassis / Drones / Affinity</b> 四支。洞察点有限，别平均分配。下面给一条通用优先路线：</p>
+  <div class="rank" style="margin-bottom:16px">
+    <span><b>① Watts Up</b> 充能 90s→36s</span><i>→</i>
+    <span><b>② Right To Modify</b> 任意拔电路 + 耐久损耗减半</span><i>→</i>
+    <span><b>③ Alpha Tinkering I / II</b> 减伤、护盾、抗精神光环</span><i>→</i>
+    <span><b>④ Off By One</b> 三板各 +1 槽、电量上限 7</span><i>→</i>
+    <span><b>⑤ Chassis</b> 备用机身 / 复活</span>
+  </div>
+  <div class="skillgrid">
+    <div class="sk">
+      <h3>Circuitry · 电路强化</h3>
+      <div class="pr">核心收益，优先点满</div>
+      <ul>
+        <li><b>Alpha I：</b>处理器抗负面精神光环 20%（超级 50%），超级胃增益饥饿减速 25%。</li>
+        <li><b>Alpha II：</b>强化电路 +2.5% 减伤（超级 +5%）；豆豆电路获得上限为最大生命 20% 的回充护盾，满血脱战时 0.25/秒恢复，≥15 点可整次吸收任意伤害。</li>
+        <li><b>Beta I：</b>两块热能电路<b>完全免疫冻结</b>；两块制冷电路免疫燃烧伤害；光电电路去掉护目镜滤镜；合唱盒可招募猪人/兔人/鱼人。</li>
+        <li><b>Beta II：</b>加速电路减免减速惩罚；电气化电路挨打 15 次后爆发 50 点范围电伤；照明电路变成朝向手电筒。</li>
+        <li><b>Gamma I / II：</b>棋圣让发条怪不主动攻击、再消化可处理腐烂物、格挡免疫击退、旋转提速。</li>
+        <li><b>通用：</b>Off By One / Right To Modify / Watts Up 见上方优先路线。</li>
+      </ul>
+    </div>
+    <div class="sk">
+      <h3>Chassis · 备用机身</h3>
+      <div class="pr">容错流，怕死就点</div>
+      <ul>
+        <li><b>Cold Standby I：</b>红宝石 1 + 齿轮 1 造备用机身，自带独立背包与电量。</li>
+        <li><b>Inhabited Machine I：</b>鬼魂状态附身备用机身直接复活，但会耗光该机身所有电量。</li>
+        <li><b>Cold Standby II / III：</b>机身数量上限提升到 2 / 3（每个分片单独计算）。</li>
+        <li><b>Remote Transfer：</b>看地图远程转移意识，不用跑回去。</li>
+        <li><b>Warm Standby：</b>闲置机身保持 Beta 电路生效（加速、电气化、光电这几种没有被动效果）。</li>
+        <li><b>Inhabited Machine II / III：</b>满电死亡时身体变成备用机身、保留物品与电路；附身复活时血量全满。</li>
+      </ul>
+    </div>
+    <div class="sk">
+      <h3>Drones · 无人机</h3>
+      <div class="pr">功能向，中后期再点</div>
+      <ul>
+        <li><b>Signal Booster：</b>扩大扫描仪与所有无人机的工作半径。</li>
+        <li><b>Field Survey：</b>Roto-Mapper（指南针 + 电器元件），自动帮忙开地图，每个分片限 2 台。</li>
+        <li><b>Transport I / II：</b>可移动的便携储物箱，3 格 / 6 格。</li>
+        <li><b>Telemechanical Enthusiast I / II：</b>Zaptrocuter 远程电击敌人；II 让每次消耗从 2 降到 1（共 100 次）。</li>
+      </ul>
+    </div>
+    <div class="sk">
+      <h3>Affinity · 阵营（二选一）</h3>
+      <div class="pr">需先击败对应 Boss</div>
+      <ul>
+        <li><b>月之容器（打败天体英雄）：</b>制作幽灵转移模块，让啜食者占据备用机身当随从；被占机身所有电路无视电量强制生效，可持武器穿甲。</li>
+        <li><b>暗影仆从（打败远古织影者）：</b>植入暗影部件解锁 Auto-Grabber 自动拾取、Exploiterator 削防无人机（每台使目标受到 WX-78 物理伤害 +6%，最多叠 3 台 / 强化后 4 台）。</li>
+        <li><b>暗影电池：</b>消耗噩梦燃料让电路 20 秒内视为满电（纯净恐惧 60 秒），应急救命用。</li>
+        <li><b>互斥：</b>月阵营与暗影阵营不能同时选，选定前想清楚你要打谁。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 避坑 ============ -->
+<section id="danger" class="panel danger">
+  <h2>避坑清单 · 12 条</h2>
+  <p class="lead" style="margin-bottom:12px">前四条是能直接把人送走的坑，其余是性价比陷阱。</p>
+  <div class="dgrid">
+    <div class="ditem"><div class="no">01</div><div class="tx"><b>湿度 15 是红线。</b>雨伞 + 任意防水衣物/护甲（橄榄球头盔、矿工帽）就能防雨，且<b>不提供雷击免疫</b>。别用眼球伞、雨衣——挡了雨也挡了 +100 血和充能。</div></div>
+    <div class="ditem"><div class="no">02</div><div class="tx"><b>冻结一次 -2 格电。</b>冬季优先上热能电路，两块配合 Beta Tinkering I 直接免疫冻结。</div></div>
+    <div class="ditem"><div class="no">03</div><div class="tx"><b>冰块 / 时尚瓜帽是毒药。</b>它们靠加湿度降过热，而 WX-78 加湿度就掉血掉电。夏天请用制冷电路。</div></div>
+    <div class="ditem"><div class="no">04</div><div class="tx"><b>死亡时电路全部弹出，等于每人挨一次 25% 耐久损耗。</b>反复团灭会把整套电路磨报废。</div></div>
+    <div class="ditem"><div class="no">05</div><div class="tx"><b>加速电路（6 格换 +25% 移速）是纯陷阱。</b>超级加速电路 2 格就给 +25%，三块叠加 +50%。见到兔子先别急着做原版。</div></div>
+    <div class="ditem"><div class="no">06</div><div class="tx"><b>光电电路 4 格换夜视，性价比一般。</b>多数场合 1 格的超级照明电路就够，4 格够你多插一整套属性电路。</div></div>
+    <div class="ditem"><div class="no">07</div><div class="tx"><b>电气化电路会免疫雷击。</b>需要靠雷回血/充能时把它拔掉；Boss 战再插回去换反伤（潮湿目标吃 2.5 倍电伤）。</div></div>
+    <div class="ditem"><div class="no">08</div><div class="tx"><b>核心电路先插。</b>掉电是从上往下熄，把最重要的放在每条板最底部，季节性电路放最后。</div></div>
+    <div class="ditem"><div class="no">09</div><div class="tx"><b>齿轮回的是当前值，不是上限。</b>想堆三维只能靠 Hardy / Gastrogain / Processing 系列电路。死亡会掉落本局吃掉齿轮的 1/3～1/2。</div></div>
+    <div class="ditem"><div class="no">10</div><div class="tx"><b>免疫腐败 ≠ 免疫一切食物惩罚。</b>怪物肉该扣还是扣，别拿这块免死金牌乱下锅。</div></div>
+    <div class="ditem"><div class="no">11</div><div class="tx"><b>满电时摸避雷针 / 发电机没用。</b>只会白扣 10 理智、白烧燃料。先看电量条再动手。</div></div>
+    <div class="ditem"><div class="no">12</div><div class="tx"><b>热能和制冷电路效果互相抵消。</b>别想着一块板冬夏通吃，按季节换，或干脆各放一条不同的电路板。</div></div>
+  </div>
+</section>
+
+<!-- ============ 来源 ============ -->
+<section id="source" style="margin-bottom:0">
+  <h2>数据来源与说明</h2>
+  <div class="panel">
+    <ul class="clean">
+      <li><b>数值依据：</b><a href="https://dontstarve.wiki.gg/wiki/WX-78/Don%27t_Starve_Together" target="_blank" rel="noopener">Don't Starve Wiki · WX-78 (DST)</a> 与 <a href="https://dontstarve.wiki.gg/wiki/Circuits" target="_blank" rel="noopener">Circuits</a> 页面原文，整理于 2026-11。</li>
+      <li><b>适用版本：</b>《饥荒联机版》含 WX-78 技能树的现行版本。单机版（Don't Starve）的 WX-78 是吃齿轮升三维的老机制，与本页<b>完全不同</b>。</li>
+      <li><b>中文译名：</b>电路与生物名称为社区常用译法，可能与游戏内简中文本略有出入，括号内英文名与扫描目标为准。</li>
+      <li><b>主观部分：</b>配装推荐、加点路线、性价比评价属于经验性建议，不是官方数据，按自己的服务器节奏调整。</li>
+      <li><b>版本风险：</b>Klei 更新可能调整数值，实战以游戏内实际表现为准。</li>
+    </ul>
+  </div>
+  <p class="foot">与 <a href="index.html">饥荒生存速查看板</a> 同站 · 静态页面，无追踪、无外部依赖，可离线打开</p>
+</section>
+
+</div>
+<button id="totop" title="回到顶部">↑</button>
+
+<script>
+/* ================= 电路数据 ================= */
+const C = [
+  {n:"强化电路",e:"Hardy Circuit",s:1,t:"alpha",eff:"生命上限 +40",scan:"蜘蛛",mat:"生物数据×2 · 蜘蛛腺体×1",tip:"开局第一块，1 格换 40 血，扫描目标满地都是",k:"star"},
+  {n:"超级强化电路",e:"Super-Hardy Circuit",s:2,t:"alpha",eff:"生命上限 +100",scan:"护士蜘蛛",mat:"生物数据×4 · 蜘蛛腺体×2 · 强化电路×1",tip:"2 格 100 血，比插两块原版更省槽；技能树后每块 +5% 减伤",k:"star"},
+  {n:"胃增益电路",e:"Gastrogain Circuit",s:1,t:"alpha",eff:"饱食上限 +40",scan:"猎犬",mat:"生物数据×2 · 犬牙×1",tip:"便宜，开局顺手扫猎犬就有"},
+  {n:"超级胃增益电路",e:"Super-Gastrogain Circuit",s:2,t:"alpha",eff:"饱食上限 +100，饥饿消耗 -20%",scan:"啜食者 / 熊獾",mat:"生物数据×3 · 啜食者皮×1 · 胃增益电路×1",tip:"跑图长途续航核心，技能树后减速可提到 30%",k:"star"},
+  {n:"处理器电路",e:"Processing Circuit",s:1,t:"alpha",eff:"理智上限 +40",scan:"蝴蝶 / 月蛾",mat:"生物数据×1 · 花瓣×1",tip:"全游戏最便宜的电路，开局可做"},
+  {n:"超级处理器电路",e:"Super-Processing Circuit",s:2,t:"alpha",eff:"理智上限 +100，+2 理智/分",scan:"爬行恐惧 / 巨喙 / 恐惧爪",mat:"生物数据×3 · 噩梦燃料×1 · 处理器电路×1",tip:"常驻回精神，洞穴与 Boss 战很稳",k:"star"},
+  {n:"豆豆电路",e:"Beanbooster Circuit",s:3,t:"alpha",eff:"理智上限 +100，+2 理智/分，每 30 秒回 5 血",scan:"蜂后",mat:"生物数据×8 · 皇家果冻×1 · 超级处理器×1",tip:"解锁成本高；点出 Alpha Tinkering II 后多了回充护盾，才算值回 3 格"},
+
+  {n:"扩距电路",e:"Rangebooster Circuit",s:1,t:"beta",eff:"扩大视野范围",scan:"红雀 / 雪雀 / 乌鸦 / 海雀 / 金丝雀",mat:"生物数据×2 · 指南针×1",tip:"1 格换更远视野，探图期很划算；技能树后还扩大无人机半径"},
+  {n:"合唱盒电路",e:"Chorusbox Circuit",s:3,t:"beta",eff:"+4.44 理智/分 光环，照料 3 格内农作物",scan:"蟹王 / 蟹奶奶",mat:"生物数据×4 · 中音贝壳钟×1",tip:"基地/农场挂机向；技能树后可招募猪人、兔人、鱼人当随从"},
+  {n:"加速电路",e:"Acceleration Circuit",s:6,t:"beta",eff:"移动速度 +25%",scan:"兔子",mat:"生物数据×2 · 兔子×1",tip:"⚠ 最大的性价比陷阱：占满整条电量只换 25% 移速。只为做超级加速的前置材料而做",k:"warn"},
+  {n:"超级加速电路",e:"Super-Acceleration Circuit",s:2,t:"beta",eff:"移速 +25% / +40% / +50%（插 1 / 2 / 3 块）",scan:"发条战车 / 破损战车 / 远古守护者",mat:"生物数据×6 · 齿轮×1 · 加速电路×1",tip:"2 格就抵得上 6 格原版，探图流核心。需要原版加速电路当材料",k:"star"},
+  {n:"热能电路",e:"Thermal Circuit",s:3,t:"beta",eff:"最低体温 +20，给周围供热 25，物品腐败 +25%，干燥 +10%",scan:"龙蝇 / 红猎犬 / 地热虫",mat:"生物数据×4 · 红宝石×1",tip:"一块就把最低体温从 -20 抬到 0，免疫环境冻结；代价是食物坏得更快",k:"star"},
+  {n:"制冷电路",e:"Refrigerant Circuit",s:3,t:"beta",eff:"最高体温 -20，周围降温 25，腐败 -25%；湿度到 95 时生成 2 冰并清零湿度",scan:"巨鹿 / 蓝猎犬",mat:"生物数据×4 · 蓝宝石×1",tip:"夏季答案，一块免环境过热；湿度清零机制还能救落水",k:"star"},
+  {n:"电气化电路",e:"Electrification Circuit",s:2,t:"beta",eff:"被击中时对攻击者造成 20 点电伤（0.3 秒冷却），电击免疫，可给电羊充能",scan:"电羊",mat:"生物数据×5 · 带电牛奶×1",tip:"⚠ 双刃剑：免疫电击的同时，雷击不再回 100 血也不再充电。潮湿目标吃 2.5 倍电伤",k:"warn"},
+  {n:"照明电路",e:"Illumination Circuit",s:3,t:"beta",eff:"身边一圈小范围光源",scan:"萤火虫",mat:"生物数据×2 · 灯泡×1",tip:"前期黑夜保命，但 3 格偏贵；是光电与超级照明的前置材料"},
+  {n:"超级照明电路",e:"Super-Illumination Circuit",s:1,t:"beta",eff:"身边一圈小范围光源（只需 1 格）",scan:"深渊蠕虫 / 球形光虫 / 鱿墨鱼",mat:"生物数据×6 · 萤火虫×1 · 照明电路×1",tip:"1 格换永续光源，性价比极高，洞穴常驻。技能树后变成朝向手电筒",k:"star"},
+  {n:"光电电路",e:"Optoelectronic Circuit",s:4,t:"beta",eff:"夜视（夜晚与洞穴自动开启，满月除外）",scan:"鼹鼠",mat:"生物数据×4 · 鼹鼠×1 · 照明电路×1",tip:"4 格太贵，多数情况不如 1 格超级照明；护目镜滤镜可靠技能树去掉"},
+  {n:"空间电路",e:"Spatializer Circuit",s:1,t:"beta",eff:"把最右侧物品栏格变成无限堆叠的单格容器",scan:"坎普斯",mat:"生物数据×8 · 注能月岩×1",tip:"1 格换一个无限堆叠格，后期几乎必带；断电时容器会被锁住",k:"star"},
+
+  {n:"再消化电路",e:"Redigestion Circuit",s:2,t:"gamma",eff:"可吃腐烂物、腐蛋、变质鱼并烤成营养砖",scan:"猫尾熊",mat:"生物数据×2 · 猫尾×1",tip:"配合免疫腐败特性，把垃圾全变成口粮；技能树后可处理红色腐坏阶段"},
+  {n:"棋圣电路",e:"Chessmaster Circuit",s:1,t:"gamma",eff:"可招募更多发条随从，用齿轮驯服无需先击晕",scan:"发条骑士 / 破损骑士 / 镀金骑士",mat:"生物数据×3 · 齿轮×1",tip:"1 格神器，逛远古遗迹必带；技能树后发条怪不再主动攻击",k:"star"},
+  {n:"格挡电路",e:"Blocking Circuit",s:4,t:"gamma",eff:"主动格挡 80% 伤害（上限 100 点），嘲讽周围敌人，20 秒冷却",scan:"洞穴蛞蝓 / 蜗牛龟 / 石龙虾",mat:"生物数据×4 · 蜗牛盔×1",tip:"4 格很贵但能和护甲叠加；技能树后格挡时免疫击退"},
+  {n:"声波电路",e:"Sonic-Invoker Circuit",s:3,t:"gamma",eff:"释放 5 秒声波，使周围生物恐慌 8 秒，20 秒冷却",scan:"裸鼹蝠",mat:"生物数据×4 · 裸露鼻孔×1",tip:"控场 / 逃命用；技能树后可无限循环播放"},
+  {n:"旋转电路",e:"Spin-Cycle Circuit",s:3,t:"gamma",eff:"用斧或镐作业/攻击时触发旋转，不会被打断，转太久会眩晕",scan:"小鹅（Mosling）",mat:"生物数据×6 · 羽绒×1",tip:"砍树采矿效率流；技能树后旋转速度更快"}
+];
+const TN={alpha:"Alpha",beta:"Beta",gamma:"Gamma"};
+
+/* ================= 渲染电路卡 ================= */
+let f="all", s="def", q="";
+const box=document.getElementById("circuitGrid");
+function slotHTML(n){
+  let h='<div class="slots" title="占用 '+n+' 格">';
+  for(let i=0;i<n;i++) h+='<i></i>';
+  return h+'<span>'+n+' 格</span></div>';
+}
+function render(){
+  let list=C.map((c,i)=>({...c,i})).filter(c=>{
+    if(f!=="all"&&c.t!==f) return false;
+    if(!q) return true;
+    const hay=(c.n+c.e+c.eff+c.scan+c.mat+c.tip+c.t).toLowerCase();
+    return q.toLowerCase().split(/\s+/).every(w=>hay.includes(w));
+  });
+  if(s==="low") list.sort((a,b)=>a.s-b.s||a.i-b.i);
+  if(s==="high") list.sort((a,b)=>b.s-a.s||a.i-b.i);
+  box.innerHTML=list.map(c=>
+    '<article class="cc '+c.t+'">'+
+      '<div class="ch"><h3>'+c.n+'<span class="en">'+c.e+' · <span class="tag '+c.t[0]+'">'+TN[c.t]+'</span></span></h3>'+slotHTML(c.s)+'</div>'+
+      '<div class="eff">'+c.eff+'</div>'+
+      '<div class="meta"><span class="lb">扫描</span><span>'+c.scan+'</span></div>'+
+      '<div class="meta"><span class="lb">材料</span><span>'+c.mat+'</span></div>'+
+      (c.tip?'<div class="tip '+(c.k||"")+'">'+c.tip+'</div>':'')+
+    '</article>').join("");
+  document.getElementById("count").textContent="显示 "+list.length+" / "+C.length+" 种电路";
+}
+document.getElementById("q").addEventListener("input",e=>{q=e.target.value.trim();render()});
+document.getElementById("filters").addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b)return;
+  f=b.dataset.f;
+  [...document.querySelectorAll("#filters button")].forEach(x=>x.classList.remove("on"));
+  b.classList.add("on"); render();
+});
+document.getElementById("sorts").addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b)return;
+  s=b.dataset.s;
+  [...document.querySelectorAll("#sorts button")].forEach(x=>x.classList.remove("on"));
+  b.classList.add("on"); render();
+});
+document.addEventListener("keydown",e=>{
+  if(e.key==="/"&&document.activeElement.tagName!=="INPUT"){e.preventDefault();document.getElementById("q").focus()}
+  if(e.key==="Escape"&&document.activeElement.id==="q"){document.activeElement.value="";q="";render();document.activeElement.blur()}
+});
+render();
+
+/* ================= 电量模拟器 ================= */
+const BARS=[
+  {t:"alpha",name:"Alpha · 红板",color:"var(--alpha)",items:[["强化电路",1],["超级处理器电路",2],["豆豆电路",3]]},
+  {t:"beta", name:"Beta · 蓝板", color:"var(--beta)", items:[["超级加速电路 ×2",4],["超级照明电路",1]]},
+  {t:"gamma",name:"Gamma · 黄板",color:"var(--gamma)",items:[["棋圣电路",1],["声波电路",3]]}
+];
+function drawSim(){
+  const v=+document.getElementById("chargeRange").value;
+  document.getElementById("bigCharge").innerHTML=v+' <em>/ '+(v>6?7:6)+' 格</em>';
+  document.getElementById("simNote").innerHTML = v===0
+    ? '<b class="bad">电量归零：全部电路熄灭</b>，等于回到白板角色。'
+    : (v<=3 ? '只剩 '+v+' 格电：<b>每条板只有底部累计 ≤ '+v+' 的电路还亮</b>，这就是核心电路必须先插的原因。'
+            : '当前 '+v+' 格电：三条板各自从底部往上供电，累计插槽 ≤ '+v+' 的电路全部生效。');
+  document.getElementById("bars").innerHTML=BARS.map(b=>{
+    let acc=0,on=0;
+    const chips=b.items.map(([n,s])=>{
+      acc+=s; const ok=acc<=v; if(ok)on++;
+      return '<span class="chip '+(ok?"on "+b.t[0]:"off")+'">'+n+'<span class="n">'+s+'格 · 累计'+acc+'</span></span>';
+    }).join("");
+    return '<div class="bar"><div class="bh"><span class="bn"><i style="background:'+b.color+'"></i>'+b.name+'</span>'+
+      '<span class="bc">生效 '+on+' / '+b.items.length+'</span></div><div class="chips">'+chips+'</div></div>';
+  }).join("");
+}
+document.getElementById("chargeRange").addEventListener("input",drawSim);
+drawSim();
+
+/* ================= 配装 ================= */
+const LO=[
+  {id:"start",name:"开局过渡",badge:"3 格电即可",desc:"扫描目标全是地上随手能遇到的东西，第一天就能凑齐。",
+   bars:{alpha:[["强化电路",1],["处理器电路",1]],beta:[["扩距电路",1]],gamma:[["（暂无）",0]]},
+   why:"<b>关键思路：</b>开局只有 3 格电，但三条板各自从底部独立算累计——红板堆到 2 格、蓝板 1 格，3 格电照样全部点亮。红板 +40 血 +40 理智，蓝板扩大视野方便跑图，黄板先空着等扫到发条骑士。照明靠火把顶过去，下洞穴后再换超级照明。"},
+  {id:"explore",name:"探图 / 跑图",badge:"6 格电",
+   desc:"秋季开图、找遗迹、拉怪跑路都用这套。",
+   bars:{alpha:[["超级胃增益电路",2],["处理器电路",1]],beta:[["超级加速电路 ×2",4],["超级照明电路",1]],gamma:[["棋圣电路",1]]},
+   why:"<b>蓝板累计 5 格</b>：两块超级加速 +40% 移速，1 格超级照明给永续光源，夜里不用停。红板超级胃增益把饥饿减速 20%，长距离跑图不打断。黄板棋圣让发条怪更老实，进遗迹顺路收随从。"},
+  {id:"winter",name:"冬季 / 巨鹿",badge:"6 格电",
+   desc:"一块热能电路解决环境冻结，血厚扛得住。",
+   bars:{alpha:[["超级强化电路",2],["超级处理器电路",2]],beta:[["热能电路",3],["超级照明电路",1]],gamma:[["棋圣电路",1]]},
+   why:"<b>一块热能电路把最低体温从 -20 抬到 0</b>，环境冻结直接免疫；点出 Beta Tinkering I 后两块还能完全免疫冰杖冻结。代价是背包食物腐败 +25%，靠齿轮和腐败免疫顶掉。别忘带普通雨伞，冬雨同样掉电。"},
+  {id:"summer",name:"夏季 / 龙蝇",badge:"6 格电",
+   desc:"免过热 + 保鲜 + 无限堆叠格。",
+   bars:{alpha:[["超级胃增益电路",2],["超级处理器电路",2]],beta:[["制冷电路",3],["超级照明电路",1],["空间电路",1]],gamma:[["再消化电路",2]]},
+   why:"<b>制冷电路把最高体温从 90 压到 70</b>，环境过热免疫，还让食物腐败慢 25%。绝对别用冰块或时尚瓜帽降暑——它们加湿度，对 WX-78 是持续掉血。点出 Beta Tinkering I 后制冷还能减半燃烧伤害。"},
+  {id:"boss",name:"Boss / 远古清图",badge:"6 格电",
+   desc:"堆血 + 反伤，硬吃近战。",
+   bars:{alpha:[["超级强化电路 ×2",4],["强化电路",1]],beta:[["电气化电路 ×2",4]],gamma:[["格挡电路",4]]},
+   why:"<b>红板 +240 生命上限</b>，点出 Alpha Tinkering II 后每块超级强化再给 5% 减伤。蓝板两块电气化反伤 40 基础电伤，对潮湿目标按 2.5 倍结算；注意此时不再吃雷击回血，所以进 Boss 场前先把血补满。黄板格挡顶大招，20 秒冷却要卡好节奏。"},
+  {id:"base",name:"后期养老 / 基地",badge:"7 格电（需 Off By One）",
+   desc:"点出技能树后，把日常琐事全部自动化。",
+   bars:{alpha:[["豆豆电路",3],["超级强化电路 ×2",4]],beta:[["合唱盒电路",3],["超级照明电路",1],["空间电路",1],["扩距电路",1]],gamma:[["再消化电路",2],["旋转电路",3]]},
+   why:"<b>这套靠 Off By One 把每条板扩到 7 槽、电量上限提到 7（红板正好堆到 7 格，没点技能就点不亮最上面那块）。</b>豆豆电路配合 Alpha Tinkering II 给回充护盾并持续回血回理智；合唱盒照料 3 格内作物、给周围人回精神；空间电路给无限堆叠格；旋转电路砍树采矿不停手。缺点是三块核心电路都要打 Boss 才解锁，纯后期玩法。"}
+];
+function loBars(bars){
+  return Object.entries(bars).map(([k,items])=>{
+    const names={alpha:["Alpha · 红板","var(--alpha)"],beta:["Beta · 蓝板","var(--beta)"],gamma:["Gamma · 黄板","var(--gamma)"]};
+    let sum=0;
+    const rows=items.filter(([n,s])=>s>0).map(([n,s])=>{sum+=s;return '<div class="it"><span>'+n+'</span><em>'+s+' 格</em></div>'}).join("")||'<div class="it" style="color:var(--dim)">留空，等解锁</div>';
+    return '<div class="lobar"><div class="t"><span style="color:'+names[k][1]+'">'+names[k][0]+'</span><span>累计 '+sum+' 格</span></div>'+rows+
+      '<div class="sum">累计 '+sum+' 格 · 需 ≥'+sum+' 格电才全亮</div></div>';
+  }).join("");
+}
+function drawLO(i){
+  const d=LO[i];
+  document.getElementById("loadoutBox").innerHTML=
+    '<div class="lohead"><h3>'+d.name+'</h3><span class="badge">'+d.badge+'</span></div>'+
+    '<p class="lodesc">'+d.desc+'</p>'+
+    '<div class="lobars">'+loBars(d.bars)+'</div>'+
+    '<div class="why">'+d.why+'</div>';
+  [...document.querySelectorAll("#ltabs button")].forEach((b,j)=>b.classList.toggle("on",j===i));
+}
+document.getElementById("ltabs").innerHTML=LO.map((d,i)=>'<button data-i="'+i+'">'+d.name+'</button>').join("");
+document.getElementById("ltabs").addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(b) drawLO(+b.dataset.i);
+});
+drawLO(0);
+
+/* ================= 导航高亮 / 回顶 ================= */
+const links=[...document.querySelectorAll("#nav a")];
+const secs=links.map(a=>document.querySelector(a.getAttribute("href"))).filter(Boolean);
+const totop=document.getElementById("totop");
+function onScroll(){
+  const y=window.scrollY+140; let cur=0;
+  secs.forEach((s,i)=>{if(s.offsetTop<=y)cur=i});
+  links.forEach((a,i)=>a.classList.toggle("on",i===cur));
+  totop.style.display=window.scrollY>500?"flex":"none";
+}
+window.addEventListener("scroll",onScroll,{passive:true});
+totop.addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));
+onScroll();
+</script>
+</body>
+</html>
